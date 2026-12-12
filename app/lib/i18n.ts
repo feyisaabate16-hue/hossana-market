@@ -31,8 +31,12 @@ export const translations = {
     transactionId: "Telebirr Transaction ID",
     transactionPlaceholder: "e.g. FT123456789",
     successTitle: "Listing Submitted Successfully!",
-    successMessage: "Your listing has been received. It is currently pending Admin approval. You will see it on the homepage once approved.",
+    successMessage: "Your listing has been received. It is currently pending Admin approval.",
     backToHome: "Back to Home",
+    searchResults: "Search Results",
+    discover: "Discover",
+    fresh: "Fresh",
+    trending: "Trending",
   },
   am: {
     appName: "ሆሳና ገበያ",
@@ -66,8 +70,12 @@ export const translations = {
     transactionId: "የቴሌብር ግብይት ቁጥር",
     transactionPlaceholder: "ለምሳሌ፡ FT123456789",
     successTitle: "ማስታወቂያዎ በተሳካ ሁኔታ ተልኳል!",
-    successMessage: "ማስታወቂያዎ ደርሶናል። በአሁኑ ጊዜ በአስተዳዳሪ እስኪፈቀድ በመጠባበቅ ላይ ነው። ከተፈቀደ በኋላ በመነሻ ገጹ ላይ ያዩታል።",
+    successMessage: "ማስታወቂያዎ ደርሶናል። በአሁኑ ጊዜ በአስተዳዳሪ እስኪፈቀድ በመጠባበቅ ላይ ነው።",
     backToHome: "ወደ መነሻ ገጽ ተመለስ",
+    searchResults: "የፍለጋ ውጤቶች",
+    discover: "ያግኙ",
+    fresh: "አዲስ",
+    trending: "ተወዳጅ",
   }
 };
 
