@@ -7,7 +7,8 @@ import prisma from './lib/prisma'
 import { MapPin, ArrowRight, Heart, ThumbsDown, Flame, Clock, Search } from 'lucide-react'
 import { Prisma } from '@prisma/client'
 import { translations, Language } from './lib/i18n'
-import { ImageCarousel } from './components/ImageCarousel' // <-- IMPORTED HERE
+import { ImageCarousel } from './components/ImageCarousel'
+import { FadeIn } from './components/FadeIn' // <-- IMPORTED HERE
 
 function timeAgo(date: Date) {
   const seconds = Math.floor((new Date().getTime() - new Date(date).getTime()) / 1000);
@@ -111,57 +112,58 @@ async function ListingFeed({ search, category, currentUserId, sort }: { search?:
 
   return (
     <div className="space-y-4 px-4 pb-8">
-      {processedListings.map((listing) => {
-        // Fallback to old imageUrl if images array is empty
+      {processedListings.map((listing, index) => {
         const displayImages = listing.images && listing.images.length > 0 
           ? listing.images 
           : (listing.imageUrl ? [listing.imageUrl] : [])
 
         return (
-          <div key={listing.id} className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-sm">
-            
-            <Link href={`/listing/${listing.id}`} className="block relative">
-              {/* THE SWIPEABLE CAROUSEL IS NOW ON THE HOME PAGE */}
-              <ImageCarousel images={displayImages} />
-            </Link>
-
-            <div className="p-4">
-              <Link href={`/listing/${listing.id}`}>
-                <h3 className="font-bold text-lg text-white truncate mb-1">{listing.title}</h3>
+          // THE FADE IN ANIMATION IS HERE
+          // We use index * 100 to create a staggered delay effect
+          <FadeIn key={listing.id} delay={index * 100}>
+            <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-sm">
+              <Link href={`/listing/${listing.id}`} className="block relative">
+                <ImageCarousel images={displayImages} />
               </Link>
 
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-xl font-black text-blue-500">
-                  {listing.price.toLocaleString()} <span className="text-xs text-slate-400 font-semibold">ETB</span>
-                </p>
-                
-                <div className="flex items-center gap-1.5">
-                  <form action={toggleReaction.bind(null, listing.id, 'LIKE')}>
-                    <button type="submit" className={`flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-bold transition-all ${listing.userReaction === 'LIKE' ? 'text-white bg-red-500 border-red-500' : 'text-slate-400 border-slate-700 bg-slate-900'}`}>
-                      <Heart size={14} className={listing.userReaction === 'LIKE' ? 'fill-current' : ''} />
-                      {listing.likeCount > 0 && listing.likeCount}
-                    </button>
-                  </form>
-                  <form action={toggleReaction.bind(null, listing.id, 'DISLIKE')}>
-                    <button type="submit" className={`flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-bold transition-all ${listing.userReaction === 'DISLIKE' ? 'text-white bg-slate-600 border-slate-600' : 'text-slate-400 border-slate-700 bg-slate-900'}`}>
-                      <ThumbsDown size={14} className={listing.userReaction === 'DISLIKE' ? 'fill-current' : ''} />
-                      {listing.dislikeCount > 0 && listing.dislikeCount}
-                    </button>
-                  </form>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-slate-400 border-t border-slate-700 pt-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1"><MapPin size={12} /> {listing.location}</span>
-                  <span className="flex items-center gap-1"><Clock size={12} /> {timeAgo(listing.createdAt)}</span>
-                </div>
-                <Link href={`/listing/${listing.id}`} className="text-blue-500 font-bold flex items-center gap-1">
-                  View <ArrowRight size={14} />
+              <div className="p-4">
+                <Link href={`/listing/${listing.id}`}>
+                  <h3 className="font-bold text-lg text-white truncate mb-1">{listing.title}</h3>
                 </Link>
+
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xl font-black text-blue-500">
+                    {listing.price.toLocaleString()} <span className="text-xs text-slate-400 font-semibold">ETB</span>
+                  </p>
+                  
+                  <div className="flex items-center gap-1.5">
+                    <form action={toggleReaction.bind(null, listing.id, 'LIKE')}>
+                      <button type="submit" className={`flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-bold transition-all ${listing.userReaction === 'LIKE' ? 'text-white bg-red-500 border-red-500' : 'text-slate-400 border-slate-700 bg-slate-900'}`}>
+                        <Heart size={14} className={listing.userReaction === 'LIKE' ? 'fill-current' : ''} />
+                        {listing.likeCount > 0 && listing.likeCount}
+                      </button>
+                    </form>
+                    <form action={toggleReaction.bind(null, listing.id, 'DISLIKE')}>
+                      <button type="submit" className={`flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-bold transition-all ${listing.userReaction === 'DISLIKE' ? 'text-white bg-slate-600 border-slate-600' : 'text-slate-400 border-slate-700 bg-slate-900'}`}>
+                        <ThumbsDown size={14} className={listing.userReaction === 'DISLIKE' ? 'fill-current' : ''} />
+                        {listing.dislikeCount > 0 && listing.dislikeCount}
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-slate-400 border-t border-slate-700 pt-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1"><MapPin size={12} /> {listing.location}</span>
+                    <span className="flex items-center gap-1"><Clock size={12} /> {timeAgo(listing.createdAt)}</span>
+                  </div>
+                  <Link href={`/listing/${listing.id}`} className="text-blue-500 font-bold flex items-center gap-1">
+                    View <ArrowRight size={14} />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          </FadeIn>
         )
       })}
     </div>

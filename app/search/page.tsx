@@ -1,10 +1,8 @@
 import { Suspense } from 'react'
 import { unstable_noStore as noStore } from 'next/cache'
 import Link from 'next/link'
-import { cookies } from 'next/headers'
 import prisma from '../lib/prisma'
-import { MapPin, ArrowRight, Heart, ThumbsDown, Clock, Search } from 'lucide-react'
-import { Prisma } from '@prisma/client'
+import { MapPin, Clock, Search } from 'lucide-react'
 import { ImageCarousel } from '../components/ImageCarousel'
 
 function timeAgo(date: Date) {
@@ -25,7 +23,6 @@ function timeAgo(date: Date) {
 async function SearchResults({ query }: { query?: string }) {
   noStore()
 
-  // If there is no search query, show a nice empty state
   if (!query) {
     return (
       <div className="text-center py-20 px-4">
@@ -92,15 +89,21 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <div className="py-4">
       <div className="px-4 mb-6">
-        <form action="/search" method="GET" className="relative flex items-center">
-          <input 
-            type="text" 
-            name="q" 
-            defaultValue={query || ''} 
-            placeholder="Search houses, cars, phones..." 
-            className="w-full rounded-xl border border-slate-700 bg-slate-800 text-white pl-12 pr-4 py-4 text-base focus:border-blue-500 focus:outline-none transition-colors shadow-sm" 
-          />
-          <Search size={22} className="absolute left-4 text-slate-400" />
+        {/* THE SEARCH BUTTON IS NOW ADDED HERE */}
+        <form action="/search" method="GET" className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <input 
+              type="text" 
+              name="q" 
+              defaultValue={query || ''} 
+              placeholder="Search..." 
+              className="w-full rounded-xl border border-slate-700 bg-slate-800 text-white pl-10 pr-4 py-3 text-sm focus:border-blue-500 focus:outline-none transition-colors" 
+            />
+            <Search size={18} className="absolute left-3 top-3.5 text-slate-400" />
+          </div>
+          <button type="submit" className="bg-blue-600 text-white px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:bg-blue-700 active:scale-95 transition-all">
+            Search
+          </button>
         </form>
       </div>
 
