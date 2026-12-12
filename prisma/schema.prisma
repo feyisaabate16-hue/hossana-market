@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  phone     String    @unique
+  password  String
+  name      String?
+  role      String    @default("USER") 
+  listings  Listing[]
+  likes     Like[]
+  auditLogs AuditLog[]
+  createdAt DateTime  @default(now())
+}
+
+model Category {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?
+  icon        String?
+  isActive    Boolean    @default(true)
+  postingFee  Float?     
+  
+  parentId    String?
+  parent      Category?  @relation("Subcategories", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("Subcategories")
+  
+  listings    Listing[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @default(now()) @updatedAt
+}
+
+model Listing {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  price       Float
+  location    String
+  phone       String
+  status      String   @default("PENDING") 
+  featured    Boolean  @default(false)
+  
+  imageUrl    String?  // Keep for backward compatibility
+  images      String[] // <-- NEW: Array of image URLs
+  
+  transactionId String? 
+  receiptUrl    String? 
+  
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  
+  likes       Like[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  type      String   @default("LIKE")
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId]) 
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  actorId      String
+  actor        User     @relation(fields: [actorId], references: [id])
+  action       String   
+  targetEntity String   
+  targetId     String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+}
+
+model PlatformSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
