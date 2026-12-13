@@ -10,7 +10,6 @@ export async function markAsSold(listingId: string) {
   const userId = cookieStore.get('userId')?.value
   if (!userId) return { error: 'Unauthorized' }
 
-  // Verify they own it
   const listing = await prisma.listing.findUnique({ where: { id: listingId } })
   if (listing?.sellerId !== userId) return { error: 'Not your listing' }
 
@@ -39,17 +38,24 @@ export async function deleteListing(listingId: string) {
   return { success: true }
 }
 
+// 🚨 THE FIX IS HERE 🚨
 export async function updateListing(formData: FormData) {
   const cookieStore = await cookies()
   const userId = cookieStore.get('userId')?.value
-  if (!userId) return { error: 'Unauthorized' }
+  
+  // If not logged in, redirect them
+  if (!userId) redirect('/login') 
 
   const id = formData.get('id') as string
   const price = parseFloat(formData.get('price') as string)
   const phone = formData.get('phone') as string
 
   const listing = await prisma.listing.findUnique({ where: { id } })
-  if (listing?.sellerId !== userId) return { error: 'Not your listing' }
+  
+  // If they don't own it, throw an error (React allows this in form actions)
+  if (listing?.sellerId !== userId) {
+    throw new Error("Unauthorized to edit this listing")
+  }
 
   await prisma.listing.update({
     where: { id },
