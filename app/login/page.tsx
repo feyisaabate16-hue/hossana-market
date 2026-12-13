@@ -60,6 +60,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
         )}
 
+        {/* NEW ERROR MESSAGE FOR GUESTS TRYING TO POST */}
+        {error === 'login_required' && (
+          <div className="mb-4 rounded-md bg-orange-900/30 p-3 text-sm text-orange-400 border border-orange-800 font-medium">
+            ⚠️ Please login or create an account first to post a listing.
+          </div>
+        )}
+
         {error === 'notfound' && (
           <div className="mb-4 rounded-md bg-red-900/30 p-3 text-sm text-red-400 border border-red-800">
             Account not found. Please check your phone number or sign up.
