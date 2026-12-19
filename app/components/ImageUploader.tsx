@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import imageCompression from 'browser-image-compression'
 import { createClient } from '@supabase/supabase-js'
 import { X, Loader2, Plus } from 'lucide-react'
+import { useLanguage } from '../lib/Providers'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -11,6 +12,7 @@ const supabase = createClient(
 )
 
 export function ImageUploader({ onUploadComplete }: { onUploadComplete: (urls: string[]) => void }) {
+  const { t } = useLanguage()
   const [uploading, setUploading] = useState(false)
   const [images, setImages] = useState<string[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -20,7 +22,7 @@ export function ImageUploader({ onUploadComplete }: { onUploadComplete: (urls: s
     if (!files || files.length === 0) return
 
     if (images.length + files.length > 3) {
-      alert("You can only upload a maximum of 3 photos.")
+      alert(t.maxPhotosAlert)
       return
     }
 
@@ -29,26 +31,24 @@ export function ImageUploader({ onUploadComplete }: { onUploadComplete: (urls: s
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
-      
       const options = {
-        maxSizeMB: 0.5, 
+        maxSizeMB: 0.5,
         maxWidthOrHeight: 1200,
         useWebWorker: true,
       }
 
       try {
         const compressedFile = await imageCompression(file, options)
-        
         const fileExt = file.name.split('.').pop()
         const fileName = `${Math.random()}.${fileExt}`
         const { error } = await supabase.storage.from('listings').upload(fileName, compressedFile)
-        
+
         if (!error) {
           const { data } = supabase.storage.from('listings').getPublicUrl(fileName)
           newUrls.push(data.publicUrl)
         }
       } catch (error) {
-        console.error("Error uploading image:", error)
+        console.error('Error uploading image:', error)
       }
     }
 
@@ -56,12 +56,12 @@ export function ImageUploader({ onUploadComplete }: { onUploadComplete: (urls: s
     setImages(updatedImages)
     onUploadComplete(updatedImages)
     setUploading(false)
-    
+
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const removeImage = (urlToRemove: string) => {
-    const updated = images.filter(url => url !== urlToRemove)
+    const updated = images.filter((url) => url !== urlToRemove)
     setImages(updated)
     onUploadComplete(updated)
   }
@@ -79,8 +79,8 @@ export function ImageUploader({ onUploadComplete }: { onUploadComplete: (urls: s
               {imageUrl ? (
                 <div className="w-full h-full relative animate-in fade-in zoom-in duration-300">
                   <img src={imageUrl} className="w-full h-full object-cover" alt="Upload preview" />
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => removeImage(imageUrl)}
                     className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-1 hover:bg-red-500 transition-colors"
                   >
@@ -105,19 +105,17 @@ export function ImageUploader({ onUploadComplete }: { onUploadComplete: (urls: s
           )
         })}
       </div>
-      
-      <p className="text-xs text-slate-500 text-center">
-        Upload up to 3 photos. They will be automatically compressed for fast loading.
-      </p>
 
-      <input 
-        type="file" 
-        multiple 
-        accept="image/*" 
-        onChange={handleFileChange} 
-        disabled={uploading || images.length >= 3} 
+      <p className="text-xs text-slate-500 text-center">{t.uploadPhotoPrompt}</p>
+
+      <input
+        type="file"
+        multiple
+        accept="image/*"
+        onChange={handleFileChange}
+        disabled={uploading || images.length >= 3}
         ref={fileInputRef}
-        className="hidden" 
+        className="hidden"
       />
     </div>
   )
