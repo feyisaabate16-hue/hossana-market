@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ShieldCheck, LogOut, Edit, CheckCircle, Trash2 } from 'lucide-react'
 import { markAsSold, deleteListing } from '../actions/user-actions'
+import { logout } from '../actions/auth-actions'
 import { FadeIn } from '../components/FadeIn'
 
 export default async function ProfilePage() {
@@ -11,7 +12,7 @@ export default async function ProfilePage() {
   const userId = cookieStore.get('userId')?.value
   if (!userId) redirect('/login')
 
-  const user = await prisma.user.findUnique({ 
+  const user = await prisma.user.findUnique({
     where: { id: userId },
     include: { listings: { orderBy: { createdAt: 'desc' } } }
   })
@@ -20,8 +21,7 @@ export default async function ProfilePage() {
   return (
     <div className="p-6 pb-24">
       <h1 className="text-2xl font-bold text-white mb-6">My Profile</h1>
-      
-      {/* User Info Card */}
+
       <div className="bg-slate-800 p-6 rounded-xl border border-slate-700 mb-8">
         <div className="flex items-center gap-4 mb-4">
           <div className="h-16 w-16 bg-blue-600 rounded-full flex items-center justify-center text-2xl font-bold text-white shadow-lg">
@@ -33,24 +33,25 @@ export default async function ProfilePage() {
             <p className="text-slate-500 text-sm mt-1">Role: {user.role}</p>
           </div>
         </div>
-        
+
         {user.role === 'ADMIN' && (
           <Link href="/admin" className="flex items-center justify-center gap-2 w-full bg-blue-600 text-white py-3 rounded-xl font-bold mb-3 shadow-md hover:bg-blue-700 transition-all">
             <ShieldCheck size={20} /> Admin Dashboard
           </Link>
         )}
 
-        <Link href="/login" className="flex items-center justify-center gap-2 w-full bg-slate-900 text-red-500 border border-slate-700 py-3 rounded-xl font-bold hover:bg-slate-700 transition-all">
-          <LogOut size={20} /> Logout
-        </Link>
+        <form action={logout}>
+          <button type="submit" className="flex items-center justify-center gap-2 w-full bg-slate-900 text-red-500 border border-slate-700 py-3 rounded-xl font-bold hover:bg-slate-700 transition-all">
+            <LogOut size={20} /> Logout
+          </button>
+        </form>
       </div>
 
-      {/* My Listings Section */}
       <h2 className="text-xl font-bold text-white mb-4">My Listings ({user.listings.length})</h2>
-      
+
       {user.listings.length === 0 ? (
         <div className="text-center py-10 bg-slate-800 rounded-xl border border-slate-700">
-          <p className="text-slate-400 mb-4">You haven't posted anything yet.</p>
+          <p className="text-slate-400 mb-4">You haven&apos;t posted anything yet.</p>
           <Link href="/post" className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700">Post Now</Link>
         </div>
       ) : (
@@ -63,9 +64,9 @@ export default async function ProfilePage() {
                     <h3 className="font-bold text-white">{listing.title}</h3>
                     <p className="text-sm text-blue-400 font-semibold">{listing.price.toLocaleString()} ETB</p>
                   </div>
-                  <span className={`px-2 py-1 text-xs font-bold rounded-full 
-                    ${listing.status === 'APPROVED' ? 'bg-green-900/30 text-green-400' : 
-                      listing.status === 'PENDING' ? 'bg-orange-900/30 text-orange-400' : 
+                  <span className={`px-2 py-1 text-xs font-bold rounded-full
+                    ${listing.status === 'APPROVED' ? 'bg-green-900/30 text-green-400' :
+                      listing.status === 'PENDING' ? 'bg-orange-900/30 text-orange-400' :
                       listing.status === 'SOLD' ? 'bg-slate-700 text-slate-300' :
                       'bg-red-900/30 text-red-400'}`}>
                     {listing.status}
@@ -85,7 +86,6 @@ export default async function ProfilePage() {
                       </form>
                     </>
                   )}
-                  
                   <form action={async () => { 'use server'; await deleteListing(listing.id); }}>
                     <button type="submit" className="px-3 py-2 bg-red-900/30 text-red-400 rounded-lg hover:bg-red-900/60 transition-all">
                       <Trash2 size={18} />
